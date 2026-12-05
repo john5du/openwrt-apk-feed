@@ -1,0 +1,95 @@
+name: Build and Deploy APK Feed
+
+on:
+  schedule:
+    # 每日 UTC 20:17（北京时间 04:17）自动同步上游 Release 并重建签名索引
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "sources.json"
+      - "scripts/**"
+      - "keys/**"
+      - ".github/workflows/build-feed.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Fetch, Index & Sign APK Feed
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages metadata
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Verify signing secret is configured
+        env:
+          APK_SIGN_KEY: ${{ secrets.APK_SIGN_KEY }}
+        run: |
+          if [ -z "${APK_SIGN_KEY}" ]; then
+            echo "::error::Missing repository secret APK_SIGN_KEY (ECDSA P-256 private key PEM). Please configure it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Build and verify apk v3 feed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_SIGN_KEY: ${{ secrets.APK_SIGN_KEY }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          chmod +x scripts/build_feed.sh scripts/fetch_packages.py scripts/generate_site.py
+          ./scripts/build_feed.sh --config sources.json --dist dist
+
+      - name: Write build summary
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          m = json.loads(Path("dist/manifest.json").read_text(encoding="utf-8"))
+          print(f"## OpenWrt / ImmortalWrt 25.12 APK Feed Build Summary\n")
+          print(f"- **Updated**: `{m['generated_at']}`")
+          print(f"- **Builder**: `{m['apk_tools_version']}`")
+          print(f"- **Public Key**: `{m['feed']['key_name']}`\n")
+          for arch, data in m["architectures"].items():
+              print(f"### `{arch}` ({len(data['packages'])} packages)\n")
+              print("| Package | Version | Arch | Upstream | Size |")
+              print("| --- | --- | --- | --- | ---: |")
+              for p in data["packages"]:
+                  up = p["upstream"]
+                  print(
+                      f"| `{p['name']}` | `{p['version']}` | `{p['arch']}` | "
+                      f"[{up['repo']}@{up['tag']}]({up['release_url']}) | {p['size']} B |"
+                  )
+              print()
+          EOF
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

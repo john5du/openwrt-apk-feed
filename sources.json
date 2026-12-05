@@ -1,0 +1,89 @@
+{
+  "feed": {
+    "name": "customfeed",
+    "description": "Custom OpenWrt / ImmortalWrt 25.12 APK Feed",
+    "key_name": "customfeed.pem"
+  },
+  "architectures": {
+    "x86_64": {
+      "allowed_apk_arches": [
+        "x86_64",
+        "noarch"
+      ],
+      "sources": [
+        {
+          "id": "mwan3",
+          "repo": "dl12345/mwan3",
+          "include_prerelease": false,
+          "description": "mwan3 nftables port for OpenWrt 25.12",
+          "assets": [
+            {
+              "package": "mwan3",
+              "pattern": "^mwan3-[0-9].*_openwrt-25\\.12_x86_64\\.apk$"
+            }
+          ]
+        },
+        {
+          "id": "luci-app-mwan3",
+          "repo": "dl12345/luci-app-mwan3",
+          "include_prerelease": false,
+          "description": "LuCI support for mwan3 nftables port",
+          "assets": [
+            {
+              "package": "luci-app-mwan3",
+              "pattern": "^luci-app-mwan3[_-].*\\.apk$"
+            }
+          ]
+        },
+        {
+          "id": "rtp2httpd",
+          "repo": "stackia/rtp2httpd",
+          "include_prerelease": false,
+          "description": "rtp2httpd core, LuCI app and Simplified Chinese translation",
+          "assets": [
+            {
+              "package": "rtp2httpd",
+              "pattern": "^rtp2httpd-[0-9].*_x86_64\\.apk$"
+            },
+            {
+              "package": "luci-app-rtp2httpd",
+              "pattern": "^luci-app-rtp2httpd-[0-9].*\\.apk$"
+            },
+            {
+              "package": "luci-i18n-rtp2httpd-zh-cn",
+              "pattern": "^luci-i18n-rtp2httpd-zh-cn-[0-9].*\\.apk$"
+            }
+          ]
+        },
+        {
+          "id": "bandix-plus",
+          "repo": "timsaya/openwrt-bandix-plus",
+          "include_prerelease": false,
+          "description": "Bandix Plus core service for OpenWrt",
+          "assets": [
+            {
+              "package": "bandix-plus",
+              "pattern": "^bandix-plus-[0-9].*_x86_64\\.apk$"
+            }
+          ]
+        },
+        {
+          "id": "luci-app-bandix-plus",
+          "repo": "timsaya/luci-app-bandix-plus",
+          "include_prerelease": false,
+          "description": "LuCI Bandix Plus app and Simplified Chinese translation",
+          "assets": [
+            {
+              "package": "luci-app-bandix-plus",
+              "pattern": "^luci-app-bandix-plus-[0-9].*_all\\.apk$"
+            },
+            {
+              "package": "luci-i18n-bandix-plus-zh-cn",
+              "pattern": "^luci-i18n-bandix-plus-zh-cn-[0-9].*_all\\.apk$"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

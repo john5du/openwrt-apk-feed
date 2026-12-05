@@ -1,0 +1,26 @@
+# Build outputs & temporary working directories
+dist/
+build/
+.work/
+tmp/
+
+# Private signing keys (NEVER commit private keys!)
+*.key
+*.priv
+*.rsa
+*private*.pem
+keys/*.key
+!keys/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
