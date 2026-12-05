@@ -367,8 +367,11 @@ else
     -v "${WORK_DIR}:/work" \
     -e "KEY_NAME=${KEY_NAME}" \
     -e "FEED_DESC=${FEED_DESC}" \
+    -e "HOST_UID=$(id -u)" \
+    -e "HOST_GID=$(id -g)" \
     "$ALPINE_IMAGE" \
     sh -eu -c '
+      trap '\''chown -R "${HOST_UID}:${HOST_GID}" /work/dist /work/indexed.json 2>/dev/null || true'\'' EXIT
       apk add --no-cache python3 >/dev/null
       python3 /work/index_and_verify.py /work /work/dist /work/keys/signing.key "/work/keys/${KEY_NAME}" "${FEED_DESC}"
     '
