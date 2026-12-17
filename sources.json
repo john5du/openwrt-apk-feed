@@ -82,6 +82,18 @@
               "pattern": "^luci-i18n-bandix-plus-zh-cn-[0-9].*_all\\.apk$"
             }
           ]
+        },
+        {
+          "id": "beszel-agent",
+          "repo": "vernette/beszel-agent-openwrt",
+          "include_prerelease": false,
+          "description": "Beszel monitoring agent with OpenWrt UCI and procd support",
+          "assets": [
+            {
+              "package": "beszel-agent",
+              "pattern": "^beszel-agent-[0-9].*_x86_64\\.apk$"
+            }
+          ]
         }
       ]
     }

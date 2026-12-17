@@ -17,6 +17,7 @@
 | [`stackia/rtp2httpd`](https://github.com/stackia/rtp2httpd) | `rtp2httpd`、`luci-app-rtp2httpd`、`luci-i18n-rtp2httpd-zh-cn` | `x86_64` / `noarch` |
 | [`timsaya/openwrt-bandix-plus`](https://github.com/timsaya/openwrt-bandix-plus) | `bandix-plus` | `x86_64` |
 | [`timsaya/luci-app-bandix-plus`](https://github.com/timsaya/luci-app-bandix-plus) | `luci-app-bandix-plus`、`luci-i18n-bandix-plus-zh-cn` | `noarch` |
+| [`vernette/beszel-agent-openwrt`](https://github.com/vernette/beszel-agent-openwrt) | `beszel-agent` | `x86_64` |
 
 ## 路由器端接入（ImmortalWrt 25.12）
 
@@ -38,8 +39,15 @@ apk add \
   luci-i18n-rtp2httpd-zh-cn@customfeed \
   bandix-plus@customfeed \
   luci-app-bandix-plus@customfeed \
-  luci-i18n-bandix-plus-zh-cn@customfeed
+  luci-i18n-bandix-plus-zh-cn@customfeed \
+  beszel-agent@customfeed
 ```
+
+## Beszel Agent
+
+单独安装：`apk add beszel-agent@customfeed`。首次安装默认不启用，请在 `/etc/config/beszel-agent` 中设置 Hub 公钥（`public_key`）、监听地址（`port`）和 `enabled '1'`，然后执行 `/etc/init.d/beszel-agent enable` 和 `/etc/init.d/beszel-agent restart`。
+
+从手动安装迁移时，先备份并停用旧服务，移走旧的同名启动脚本，删除旧版专用的自更新任务。固件升级保留配置不等于保留软件包；若新固件未包含 Agent，请在确认软件源和公钥仍有效后重新安装。
 
 ## 关于 `luci-app-rtp2httpd` 版本冲突
 
@@ -68,7 +76,8 @@ apk add -u \
   luci-i18n-rtp2httpd-zh-cn@customfeed \
   bandix-plus@customfeed \
   luci-app-bandix-plus@customfeed \
-  luci-i18n-bandix-plus-zh-cn@customfeed
+  luci-i18n-bandix-plus-zh-cn@customfeed \
+  beszel-agent@customfeed
 
 # 确认已迁移包的本地钉选消失，并模拟检查升级
 grep '><Q1' /etc/apk/world || true
